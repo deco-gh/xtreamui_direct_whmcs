@@ -341,17 +341,21 @@ function xtreamui_direct_buildUserData($params)
 }
 
 /**
- * Generate random credentials
+ * Generate random credentials using cryptographically secure random
+ *
+ * @param int $length Length of username and password (default: 8)
+ * @return array Array with 'username' and 'password' keys
  */
-function xtreamui_direct_generateCredentials()
+function xtreamui_direct_generateCredentials(int $length = 8): array
 {
     $chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    $charsLength = strlen($chars) - 1;
     $username = '';
     $password = '';
 
-    for ($i = 0; $i < 8; $i++) {
-        $username .= $chars[rand(0, strlen($chars) - 1)];
-        $password .= $chars[rand(0, strlen($chars) - 1)];
+    for ($i = 0; $i < $length; $i++) {
+        $username .= $chars[random_int(0, $charsLength)];
+        $password .= $chars[random_int(0, $charsLength)];
     }
 
     return ['username' => $username, 'password' => $password];

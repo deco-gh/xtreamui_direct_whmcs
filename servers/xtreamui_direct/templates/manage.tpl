@@ -16,16 +16,16 @@
       {if isset($moduleParams.customfields['MAG Address'])}
       <div class="form-group">
         <label>Edit MAG</label>
-        <input type="text" class="form-control" name="mac" value="{$moduleParams.customfields['MAG Address']}"/>
+        <input type="text" class="form-control" name="mac" value="{$moduleParams.customfields['MAG Address']|htmlentities}"/>
       </div>
       {else}
       <div class="form-group">
         <label>Username</label>
-        <input type="text" class="form-control" name="username" value="{$moduleParams.username}"/>
+        <input type="text" class="form-control" name="username" value="{$moduleParams.username|htmlentities}"/>
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" class="form-control" name="password" value="{$moduleParams.password}"/>
+        <input type="password" class="form-control" name="password" value="{$moduleParams.password|htmlentities}"/>
       </div>
       {/if}
       <button type="submit" class="btn btn-primary">Save</button>

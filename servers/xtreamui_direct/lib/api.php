@@ -29,7 +29,7 @@ class XtreamUIAPI
     /**
      * Login to the panel and establish session
      */
-    private function login()
+    protected function login()
     {
         if ($this->loggedIn) {
             return true;
@@ -87,7 +87,7 @@ class XtreamUIAPI
     /**
      * Make authenticated request to panel
      */
-    private function request($endpoint, $data = [], $method = 'POST')
+    protected function request($endpoint, $data = [], $method = 'POST')
     {
         $this->login();
 
@@ -174,7 +174,7 @@ class XtreamUIAPI
     /**
      * Get all users from the DataTables AJAX endpoint
      */
-    private function getUsersList()
+    protected function getUsersList()
     {
         $this->login();
 
@@ -265,6 +265,84 @@ class XtreamUIAPI
     }
 
     /**
+     * Resolve user ID from userdata array
+     * Checks user_id, reseller_notes, then username in order
+     *
+     * @param array $userdata User data array with optional user_id, reseller_notes, username
+     * @return string|null User ID if found
+     * @throws Exception If user not found in panel
+     */
+    protected function resolveUserId(array $userdata): ?string
+    {
+        if (!empty($userdata['user_id'])) {
+            return $userdata['user_id'];
+        }
+
+        if (!empty($userdata['reseller_notes'])) {
+            $userId = $this->findUserByNotes($userdata['reseller_notes']);
+            if ($userId) {
+                return $userId;
+            }
+        }
+
+        if (!empty($userdata['username'])) {
+            $userId = $this->findUserByUsername($userdata['username']);
+            if ($userId) {
+                return $userId;
+            }
+        }
+
+        throw new Exception('User not found in panel');
+    }
+
+    /**
+     * Edit an existing user's details
+     *
+     * @param array $userdata User data with username, password, mac, reseller_notes
+     * @return array Success result
+     * @throws Exception If user not found or edit fails
+     */
+    public function editUser(array $userdata): array
+    {
+        $userId = $this->resolveUserId($userdata);
+
+        $formData = [
+            'edit' => $userId,
+            'reseller_notes' => $userdata['reseller_notes'] ?? '',
+        ];
+
+        // Only include fields that are provided
+        if (!empty($userdata['username'])) {
+            $formData['username'] = $userdata['username'];
+        }
+        if (!empty($userdata['password'])) {
+            $formData['password'] = $userdata['password'];
+        }
+        if (!empty($userdata['mac'])) {
+            $formData['is_mag'] = 'on';
+            $formData['mac_address_mag'] = $userdata['mac'];
+        }
+
+        $formData['submit_user'] = 'Update';
+
+        $response = $this->request('user_reseller.php?id=' . $userId, $formData);
+
+        // Check for success indicators
+        if (strpos($response, 'success') !== false ||
+            strpos($response, 'updated') !== false ||
+            strpos($response, 'saved') !== false) {
+            return ['success' => true];
+        }
+
+        // Try to extract error message
+        if (preg_match('/alert[^>]*>([^<]+)</i', $response, $matches)) {
+            throw new Exception($matches[1]);
+        }
+
+        return ['success' => true, 'note' => 'Edit request sent'];
+    }
+
+    /**
      * Create a new user
      */
     public function createUser($userdata)
@@ -310,20 +388,7 @@ class XtreamUIAPI
      */
     public function renewUser($userdata)
     {
-        // First find the user ID
-        $userId = null;
-
-        if (!empty($userdata['user_id'])) {
-            $userId = $userdata['user_id'];
-        } elseif (!empty($userdata['reseller_notes'])) {
-            $userId = $this->findUserByNotes($userdata['reseller_notes']);
-        } elseif (!empty($userdata['username'])) {
-            $userId = $this->findUserByUsername($userdata['username']);
-        }
-
-        if (!$userId) {
-            throw new Exception('User not found in panel');
-        }
+        $userId = $this->resolveUserId($userdata);
 
         $formData = [
             'edit' => $userId,
@@ -350,19 +415,7 @@ class XtreamUIAPI
      */
     public function disableUser($userdata)
     {
-        $userId = null;
-
-        if (!empty($userdata['user_id'])) {
-            $userId = $userdata['user_id'];
-        } elseif (!empty($userdata['reseller_notes'])) {
-            $userId = $this->findUserByNotes($userdata['reseller_notes']);
-        } elseif (!empty($userdata['username'])) {
-            $userId = $this->findUserByUsername($userdata['username']);
-        }
-
-        if (!$userId) {
-            throw new Exception('User not found in panel');
-        }
+        $userId = $this->resolveUserId($userdata);
 
         // Try the disable endpoint/action
         $response = $this->request('user_reseller.php?id=' . $userId . '&disable=1', []);
@@ -375,19 +428,7 @@ class XtreamUIAPI
      */
     public function enableUser($userdata)
     {
-        $userId = null;
-
-        if (!empty($userdata['user_id'])) {
-            $userId = $userdata['user_id'];
-        } elseif (!empty($userdata['reseller_notes'])) {
-            $userId = $this->findUserByNotes($userdata['reseller_notes']);
-        } elseif (!empty($userdata['username'])) {
-            $userId = $this->findUserByUsername($userdata['username']);
-        }
-
-        if (!$userId) {
-            throw new Exception('User not found in panel');
-        }
+        $userId = $this->resolveUserId($userdata);
 
         // Try the enable endpoint/action
         $response = $this->request('user_reseller.php?id=' . $userId . '&enable=1', []);
@@ -400,19 +441,7 @@ class XtreamUIAPI
      */
     public function deleteUser($userdata)
     {
-        $userId = null;
-
-        if (!empty($userdata['user_id'])) {
-            $userId = $userdata['user_id'];
-        } elseif (!empty($userdata['reseller_notes'])) {
-            $userId = $this->findUserByNotes($userdata['reseller_notes']);
-        } elseif (!empty($userdata['username'])) {
-            $userId = $this->findUserByUsername($userdata['username']);
-        }
-
-        if (!$userId) {
-            throw new Exception('User not found in panel');
-        }
+        $userId = $this->resolveUserId($userdata);
 
         // Try delete endpoint
         $response = $this->request('user_reseller.php?id=' . $userId . '&delete=1', []);
@@ -425,19 +454,7 @@ class XtreamUIAPI
      */
     public function getUserInfo($userdata)
     {
-        $userId = null;
-
-        if (!empty($userdata['user_id'])) {
-            $userId = $userdata['user_id'];
-        } elseif (!empty($userdata['reseller_notes'])) {
-            $userId = $this->findUserByNotes($userdata['reseller_notes']);
-        } elseif (!empty($userdata['username'])) {
-            $userId = $this->findUserByUsername($userdata['username']);
-        }
-
-        if (!$userId) {
-            throw new Exception('User not found in panel');
-        }
+        $userId = $this->resolveUserId($userdata);
 
         $response = $this->request('user_reseller.php?id=' . $userId, [], 'GET');
 
