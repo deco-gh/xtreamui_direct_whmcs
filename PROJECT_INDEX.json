@@ -1,0 +1,139 @@
+{
+  "project": {
+    "name": "XtreamUI Direct",
+    "type": "WHMCS Module",
+    "language": "PHP",
+    "version": "1.0",
+    "license": "MIT",
+    "generated": "2026-01-23"
+  },
+  "description": "WHMCS server module for direct XtreamUI/Xtream Codes panel integration. Drop-in replacement for Fancy Reseller module.",
+  "requirements": {
+    "whmcs": "8.0+",
+    "php": "7.4+",
+    "extensions": ["curl"],
+    "panel": "XtreamUI with reseller access"
+  },
+  "structure": {
+    "servers/xtreamui_direct": {
+      "type": "server_module",
+      "install_path": "/modules/servers/xtreamui_direct/",
+      "files": {
+        "xtreamui_direct.php": "Main module file - WHMCS provisioning hooks",
+        "lib/api.php": "XtreamUIAPI class - panel communication",
+        "templates/overview.tpl": "Client area service overview",
+        "templates/manage.tpl": "Edit credentials form",
+        "templates/watch.tpl": "Video player interface",
+        "templates/error.tpl": "Error display template"
+      }
+    },
+    "addons/xtreamui_direct": {
+      "type": "addon_module",
+      "install_path": "/modules/addons/xtreamui_direct/",
+      "files": {
+        "xtreamui_direct.php": "Addon config, activation, admin output",
+        "hooks.php": "Event hooks (placeholder)"
+      }
+    }
+  },
+  "api": {
+    "class": "XtreamUIAPI",
+    "file": "servers/xtreamui_direct/lib/api.php",
+    "authentication": "session-based (cURL cookies)",
+    "methods": [
+      {"name": "login", "visibility": "private", "purpose": "Establish panel session"},
+      {"name": "createUser", "visibility": "public", "purpose": "Create new user"},
+      {"name": "renewUser", "visibility": "public", "purpose": "Extend subscription"},
+      {"name": "disableUser", "visibility": "public", "purpose": "Suspend user"},
+      {"name": "enableUser", "visibility": "public", "purpose": "Unsuspend user"},
+      {"name": "deleteUser", "visibility": "public", "purpose": "Remove user"},
+      {"name": "getUserInfo", "visibility": "public", "purpose": "Fetch user details"},
+      {"name": "findUserByNotes", "visibility": "public", "purpose": "Find by WHMCS service ID"},
+      {"name": "findUserFullData", "visibility": "public", "purpose": "Get credentials from DataTables"},
+      {"name": "getPackages", "visibility": "public", "purpose": "Scrape package dropdown"},
+      {"name": "getDashboard", "visibility": "public", "purpose": "Get reseller dashboard info"},
+      {"name": "testConnection", "visibility": "public", "purpose": "Verify panel connectivity"}
+    ]
+  },
+  "whmcs_functions": {
+    "server_module": [
+      {"name": "xtreamui_direct_MetaData", "purpose": "Module metadata"},
+      {"name": "xtreamui_direct_ConfigOptions", "purpose": "Product configuration fields"},
+      {"name": "xtreamui_direct_CreateAccount", "purpose": "Create user on order"},
+      {"name": "xtreamui_direct_SuspendAccount", "purpose": "Disable user access"},
+      {"name": "xtreamui_direct_UnsuspendAccount", "purpose": "Re-enable user access"},
+      {"name": "xtreamui_direct_TerminateAccount", "purpose": "Delete user from panel"},
+      {"name": "xtreamui_direct_Renew", "purpose": "Extend subscription"},
+      {"name": "xtreamui_direct_ChangePackage", "purpose": "Update user package"},
+      {"name": "xtreamui_direct_TestConnection", "purpose": "Verify panel connection"},
+      {"name": "xtreamui_direct_ClientArea", "purpose": "Client area display"},
+      {"name": "xtreamui_direct_AdminCustomButtonArray", "purpose": "Admin action buttons"},
+      {"name": "xtreamui_direct_getUserInfo", "purpose": "Admin get user info action"}
+    ],
+    "addon_module": [
+      {"name": "xtreamui_direct_config", "purpose": "Addon configuration"},
+      {"name": "xtreamui_direct_activate", "purpose": "Create email templates"},
+      {"name": "xtreamui_direct_deactivate", "purpose": "Remove email templates"},
+      {"name": "xtreamui_direct_upgrade", "purpose": "Version upgrade handler"},
+      {"name": "xtreamui_direct_output", "purpose": "Admin area display"}
+    ]
+  },
+  "config_options": {
+    "configoption1": "Panel Username",
+    "configoption2": "Panel Password",
+    "configoption3": "Panel URL",
+    "configoption4": "Customer Portal URL (Reseller DNS)",
+    "configoption5": "Package ID (one-time)",
+    "configoption6": "Is MAG Device",
+    "configoption7": "Is Trial Product",
+    "configoption8": "API Key (unused, compatibility)",
+    "configoption9": "Monthly Package",
+    "configoption10": "Quarterly Package",
+    "configoption11": "Semi-Annual Package",
+    "configoption12": "Annual Package"
+  },
+  "addon_settings": {
+    "limit": "Limit to 1 active product per customer",
+    "allow_edit": "Allow users to edit credentials in client area",
+    "enable_player": "Show video player (requires HLS)"
+  },
+  "email_templates": [
+    {"name": "XtreamUI Direct M3U Email", "type": "product", "purpose": "M3U welcome email"},
+    {"name": "XtreamUI Direct MAG Email", "type": "product", "purpose": "MAG device welcome email"}
+  ],
+  "user_identification": {
+    "method": "reseller_notes field",
+    "format": "WHMCS:{serviceid}"
+  },
+  "custom_fields_supported": [
+    "MAC Address",
+    "MAG Address",
+    "MAG",
+    "Username",
+    "Password"
+  ],
+  "client_area_features": [
+    "Credentials display (username/password/EPG)",
+    "M3U playlist URL generator with format selector",
+    "MAG portal URL display",
+    "Edit credentials/MAC form",
+    "Video player (Clappr with Chromecast)"
+  ],
+  "frontend_dependencies": {
+    "clappr": "https://cdn.jsdelivr.net/npm/clappr@latest",
+    "clappr_chromecast": "https://cdn.jsdelivr.net/clappr.chromecast-plugin",
+    "clappr_level_selector": "https://cdn.jsdelivr.net/gh/clappr/clappr-level-selector-plugin",
+    "list_js": "https://cdnjs.cloudflare.com/ajax/libs/list.js/1.5.0",
+    "bootstrap": "bundled in vendor/",
+    "fontawesome": "bundled in vendor/"
+  },
+  "migration": {
+    "from": "fancy_reseller",
+    "compatibility": "Config options match positions for seamless migration"
+  },
+  "file_counts": {
+    "php": 7,
+    "templates": 4,
+    "total_loc": "~1500"
+  }
+}
