@@ -15,3 +15,21 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Composer
+/vendor/
+composer.lock
+
+# PHPUnit
+/coverage/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Claude/Serena tooling (local only)
+.serena/
+**/CLAUDE.md

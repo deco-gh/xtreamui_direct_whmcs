@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build Release Package
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get version from tag
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
+
+      - name: Run tests before release
+        run: |
+          composer install --prefer-dist --no-progress --no-interaction
+          composer test
+
+      - name: Create release package
+        run: |
+          VERSION=${{ steps.version.outputs.version }}
+
+          # Create clean package directories
+          mkdir -p dist/xtreamui_direct-${VERSION}
+
+          # Copy server module
+          cp -r servers/xtreamui_direct dist/xtreamui_direct-${VERSION}/servers/
+
+          # Copy addon module
+          cp -r addons/xtreamui_direct dist/xtreamui_direct-${VERSION}/addons/
+
+          # Copy documentation
+          cp README.md LICENSE dist/xtreamui_direct-${VERSION}/
+
+          # Remove any dev files from package
+          find dist/ -name "*.md" -path "*/CLAUDE.md" -delete
+          find dist/ -name ".gitkeep" -delete
+
+          # Create zip archive
+          cd dist
+          zip -r xtreamui_direct-${VERSION}.zip xtreamui_direct-${VERSION}
+
+          echo "Package created: xtreamui_direct-${VERSION}.zip"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xtreamui_direct-${{ steps.version.outputs.version }}
+          path: dist/xtreamui_direct-${{ steps.version.outputs.version }}.zip
+          retention-days: 30
