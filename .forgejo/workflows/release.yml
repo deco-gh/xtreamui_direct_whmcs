@@ -26,14 +26,15 @@ jobs:
         run: |
           VERSION=${{ steps.version.outputs.version }}
 
-          # Create clean package directories
-          mkdir -p dist/xtreamui_direct-${VERSION}
+          # Create clean package directories with subdirs
+          mkdir -p "dist/xtreamui_direct-${VERSION}/servers"
+          mkdir -p "dist/xtreamui_direct-${VERSION}/addons"
 
           # Copy server module
-          cp -r servers/xtreamui_direct dist/xtreamui_direct-${VERSION}/servers/
+          cp -r servers/xtreamui_direct "dist/xtreamui_direct-${VERSION}/servers/"
 
           # Copy addon module
-          cp -r addons/xtreamui_direct dist/xtreamui_direct-${VERSION}/addons/
+          cp -r addons/xtreamui_direct "dist/xtreamui_direct-${VERSION}/addons/"
 
           # Copy documentation
           cp README.md LICENSE dist/xtreamui_direct-${VERSION}/

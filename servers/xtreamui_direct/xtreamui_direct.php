@@ -73,7 +73,8 @@ function xtreamui_direct_ConfigOptions($params)
                 }
             }
         } catch (Exception $e) {
-            $connectionStatus = '<b style="color:red">CONNECTION ERROR:</b> ' . $e->getMessage();
+            $errorMsg = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            $connectionStatus = '<b style="color:red">CONNECTION ERROR:</b> ' . $errorMsg;
             $packageDescription = '<span style="color:red">Enter panel credentials and Save to test connection</span>';
         }
     } else {

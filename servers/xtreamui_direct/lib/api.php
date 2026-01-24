@@ -116,14 +116,25 @@ class XtreamUIAPI
         $curlError = curl_error($ch);
         curl_close($ch);
 
+        // Redact sensitive data before logging
+        $sanitizedData = $data;
+        $sensitiveKeys = ['password', 'mac_address_mag', 'mac'];
+        foreach ($sensitiveKeys as $key) {
+            if (isset($sanitizedData[$key])) {
+                $sanitizedData[$key] = '[REDACTED]';
+            }
+        }
+
+        $responseLength = is_string($response) ? strlen($response) : 0;
+
         logModuleCall(
             'xtreamui_direct',
             $endpoint,
-            $data,
-            ['http_code' => $httpCode, 'response_length' => strlen($response), 'curl_error' => $curlError]
+            $sanitizedData,
+            ['http_code' => $httpCode, 'response_length' => $responseLength, 'curl_error' => $curlError]
         );
 
-        if ($curlError) {
+        if ($response === false || $curlError) {
             throw new Exception("Connection error: " . $curlError);
         }
 
